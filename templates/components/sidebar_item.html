@@ -1,0 +1,45 @@
+{% comment %}
+One chat in the sidebar: a link, plus a "⋯" menu (pin, rename, delete).
+
+The menu is a native <details> element: clicking its <summary> opens and closes
+it without any JavaScript (app.js only closes it when you click elsewhere).
+Every menu button talks to the server with htmx (views in chat/views/chats.py):
+  Pin     hx-post   -> the server answers with the whole list -> replaces #sidebar-chats
+  Rename  hx-get    -> the server answers with a small form   -> replaces this <li>
+  Delete  hx-delete -> asks first (hx-confirm, shown in a Bootstrap modal by app.js), then like Pin
+{% endcomment %}
+<li class="sidebar-item">
+    <a href="{% url 'chat:session' chat.uuid %}" title="{{ chat.session_title }}"
+       class="sidebar-link d-block px-2 py-2 {% if current_session.pk == chat.pk %}active{% endif %}">
+        {# The id lets an htmx response update just this title (partials/title_response.html). #}
+        <span id="chat-title-{{ chat.uuid }}" class="chat-title d-block text-truncate body-md">{{ chat.session_title }}</span>
+    </a>
+    <details class="chat-actions">
+        <summary aria-label="Options for {{ chat.session_title }}" title="Options">
+            <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
+        </summary>
+        <div class="chat-actions-menu" role="menu">
+            <button type="button" role="menuitem"
+                    hx-post="{% url 'chat:pin' chat.uuid %}" hx-target="#sidebar-chats" hx-swap="outerHTML">
+                <span class="material-symbols-outlined" aria-hidden="true">{% if chat.pinned %}keep_off{% else %}keep{% endif %}</span>
+                {% if chat.pinned %}Unpin{% else %}Pin{% endif %}
+            </button>
+            <button type="button" role="menuitem"
+                    hx-get="{% url 'chat:rename' chat.uuid %}" hx-target="closest li" hx-swap="outerHTML">
+                <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                Rename
+            </button>
+            {# hx-confirm asks before sending the request. Normally that's the browser's plain #}
+            {# confirm() box; app.js shows our Bootstrap modal instead (components/confirm_modal.html). #}
+            <button type="button" role="menuitem" class="is-danger"
+                    hx-delete="{% url 'chat:delete' chat.uuid %}"
+                    hx-confirm="“{{ chat.session_title }}” will be removed from your chats."
+                    data-confirm-title="Delete chat?"
+                    data-confirm-button="Delete"
+                    hx-target="#sidebar-chats" hx-swap="outerHTML">
+                <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                Delete
+            </button>
+        </div>
+    </details>
+</li>

@@ -1,0 +1,8 @@
+{% comment %}
+Response to the title request (chat/views/messages.py: title).
+The element that asked for it (in message_assistant.html) has hx-swap="outerHTML",
+and the normal content here is empty, so that element simply disappears.
+{% endcomment %}
+<title>{{ chat_session.session_title }} · {{ APP_NAME }}</title>
+<span id="chat-title-{{ chat_session.uuid }}" class="chat-title chat-title-new d-block text-truncate body-md"
+      hx-swap-oob="true">{{ chat_session.session_title }}</span>

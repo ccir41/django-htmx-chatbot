@@ -1,0 +1,29 @@
+{% comment %}
+One attached file. Two versions:
+- removable=True: in the composer, before sending. The hidden input sends the
+  file's id with the form; the x button deletes the upload (hx-delete).
+- otherwise: inside a sent message bubble, as a link that opens the file.
+{% endcomment %}
+{% if removable %}
+<span class="attachment-chip">
+    {% include "components/attachment_icon.html" %}
+    <span class="name" title="{{ attachment.original_name }}">{{ attachment.original_name }}</span>
+    <input type="hidden" name="attachment_ids" value="{{ attachment.pk }}">
+    {# hx-target="closest ...": the nearest ancestor matching the selector, i.e. this chip. #}
+    {# hx-params="none": don't send the surrounding form's fields along with the DELETE.    #}
+    <button type="button" class="remove" aria-label="Remove {{ attachment.original_name }}"
+            hx-delete="{% url 'chat:attachment' attachment.pk %}"
+            hx-target="closest .attachment-chip"
+            hx-swap="outerHTML"
+            hx-params="none">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+</span>
+{% else %}
+{# hx-boost="false": open the file normally. A boosted link would try to swap the file into <body>. #}
+<a class="attachment-chip" href="{% url 'chat:attachment' attachment.pk %}" target="_blank" hx-boost="false"
+   title="{{ attachment.original_name }}">
+    {% include "components/attachment_icon.html" %}
+    <span class="name">{{ attachment.original_name }}</span>
+</a>
+{% endif %}

@@ -1,0 +1,38 @@
+{% comment %}
+The assistant's answer while it is being written. How the streaming works:
+
+  hx-ext="sse"        turn on the htmx SSE extension for this element.
+  sse-connect="..."   open a Server-Sent Events connection to chat:stream.
+                      The server then pushes named events down that connection.
+  sse-swap="name"     when an event with this name arrives, swap its data in here.
+  sse-close="done"    close the connection after the "done" event.
+
+The outer div swaps "done" with hx-swap="outerHTML": the finished message
+(components/message_assistant.html) replaces this whole element, which also
+removes the connection.
+
+hx-swap is *inherited* by child elements, so the children set their own
+hx-swap="innerHTML". Otherwise they'd inherit outerHTML and replace themselves.
+
+The .msg-streaming class is used by CSS to show the Stop button.
+
+In Think mode the server also sends "thinking" events, shown in the <details>
+box (a native HTML open/close widget). With Think on, "Thinking…" shows right
+away (.think-on); otherwise CSS hides the box unless some thinking arrives.
+{% endcomment %}
+<div class="msg msg-assistant msg-streaming"
+     hx-ext="sse"
+     sse-connect="{% url 'chat:stream' chat_session.uuid %}{% if think %}?think=1{% endif %}"
+     sse-swap="done"
+     sse-close="done"
+     hx-swap="outerHTML">
+    {# The tool running right now ("Calculating…"); empty, and so hidden, when none is. #}
+    <div class="msg-status" sse-swap="tools" hx-swap="innerHTML"></div>
+    <details class="msg-thinking {% if think %}think-on{% endif %}" open>
+        <summary><span class="material-symbols-outlined" aria-hidden="true">neurology</span><span class="shimmer">Thinking…</span></summary>
+        <div class="md thinking-body" sse-swap="thinking" hx-swap="innerHTML"></div>
+    </details>
+    <div class="md" sse-swap="message" hx-swap="innerHTML">
+        <div class="typing" aria-label="Writing an answer"><span></span><span></span><span></span></div>
+    </div>
+</div>

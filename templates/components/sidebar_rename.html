@@ -1,0 +1,25 @@
+{% comment %}
+The inline rename form that replaces a sidebar entry (chat/views/chats.py: rename).
+  Enter        submits the form (hx-post); the answer is the normal entry again.
+  Escape / ✕   asks for the normal entry back without saving (hx-get chat:chat_item).
+The trigger filter [key=='Escape'] makes the input react only to that key.
+On a validation error the server sends this same form back, with the message.
+{% endcomment %}
+<li class="sidebar-item is-renaming">
+    <form class="rename-form" hx-post="{% url 'chat:rename' chat.uuid %}" hx-target="closest li" hx-swap="outerHTML">
+        <input type="text" name="session_title" value="{{ form.session_title.value|default:'' }}" maxlength="255"
+               aria-label="Chat title" autofocus required
+               hx-on:focus="this.select()"
+               hx-get="{% url 'chat:chat_item' chat.uuid %}" hx-trigger="keyup[key=='Escape']"
+               hx-target="closest li" hx-swap="outerHTML"
+               class="form-control form-control-sm {% if form.errors %}is-invalid{% endif %}">
+        <button type="submit" class="rename-btn" aria-label="Save title">
+            <span class="material-symbols-outlined" aria-hidden="true">check</span>
+        </button>
+        <button type="button" class="rename-btn" aria-label="Cancel"
+                hx-get="{% url 'chat:chat_item' chat.uuid %}" hx-target="closest li" hx-swap="outerHTML">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+    </form>
+    {% if form.errors %}<span class="field-error px-2">{{ form.first_error }}</span>{% endif %}
+</li>

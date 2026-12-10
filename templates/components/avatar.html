@@ -1,0 +1,4 @@
+{# The user's round picture, or their initials when there's none. size: "sm" (default, 32px) or "lg" (64px). #}
+<span class="avatar avatar-{{ size|default:'sm' }} rounded-circle d-inline-flex align-items-center justify-content-center fw-medium text-dark flex-shrink-0">
+    {% if user.profile_picture %}<img src="{{ user.profile_picture.url }}" alt="">{% else %}{{ user.initials }}{% endif %}
+</span>

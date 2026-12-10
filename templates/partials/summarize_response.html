@@ -1,0 +1,9 @@
+{# Response to "/summarize" (chat/views/messages.py: _summarize), appended to #thread. #}
+{% if summary %}
+    {% include "components/summary_divider.html" with text=summary %}
+{% else %}
+    <div class="summary-divider"><div class="summary-line">{{ notice }}</div></div>
+{% endif %}
+
+{% include "partials/chat_alert.html" with message="" oob=True %}
+<div id="command-menu" class="command-menu" role="listbox" hx-swap-oob="true"></div>

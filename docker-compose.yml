@@ -1,0 +1,61 @@
+# Runs the whole app with one command:  docker compose up --build
+#
+# Two "services" (containers) on a private network Docker creates for them:
+#   db   PostgreSQL, the database
+#   web  our Django app (built from the Dockerfile)
+# On that network each service is reachable by its name, so Django connects to
+# the host "db" (see POSTGRES_HOST below and DATABASES in project/settings.py).
+#
+# ${NAME:-default} reads NAME from your shell or from the .env file next to this
+# file, and uses `default` when it isn't set.
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      # The postgres image creates this database and user the first time it starts.
+      POSTGRES_DB: ${POSTGRES_DB:-chatbot}
+      POSTGRES_USER: ${POSTGRES_USER:-chatbot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-chatbot}
+    volumes:
+      # A named volume (listed at the bottom) keeps the data when the container
+      # is removed. `docker compose down -v` deletes it: a fresh, empty database.
+      - postgres_data:/var/lib/postgresql
+    # "Healthy" once Postgres accepts connections. `web` waits for that (depends_on).
+    # $$ is an escaped $: the variable is read inside the container, not by compose.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  web:
+    build: .
+    # Bring the database tables up to date, then start Django's development server.
+    # 0.0.0.0 = listen on every network interface, so it's reachable from outside
+    # the container (127.0.0.1 would only be reachable from inside it).
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    # ANTHROPIC_API_KEY, TAVILY_API_KEY, ... come from your .env file (if you have one).
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Setting POSTGRES_HOST is what makes settings.py use PostgreSQL instead of SQLite.
+      POSTGRES_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB:-chatbot}
+      POSTGRES_USER: ${POSTGRES_USER:-chatbot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-chatbot}
+    ports:
+      # your machine's port : the container's port -> open http://localhost:8000
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      # Mount the project folder over the code copied into the image. Edits on
+      # your machine show up in the container at once, and runserver reloads.
+      # Uploaded files land in ./media on your machine too.
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

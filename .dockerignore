@@ -1,0 +1,12 @@
+# Files Docker leaves out when it copies the project into the image (COPY . .).
+# Smaller, faster builds, and secrets never end up baked into an image.
+.git
+.venv
+.env
+__pycache__/
+*.py[oc]
+db.sqlite3
+media/
+static_root/
+ui_design_stitch/
+.playwright-cli/

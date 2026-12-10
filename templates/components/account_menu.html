@@ -1,0 +1,41 @@
+{% comment %}
+The avatar at the bottom of the sidebar. Clicking it opens an account menu.
+
+It's a Bootstrap dropdown: data-bs-toggle="dropdown" is all it takes, no code.
+"dropup" opens it upwards. data-bs-popper-config '{"strategy":"fixed"}' positions
+it relative to the window, so the sidebar (overflow: hidden) can't cut it off.
+
+"Change profile picture" opens a Bootstrap modal the same way, with
+data-bs-toggle="modal" (the modal itself is user/profile_picture_modal.html).
+Re-sent out of band (oob=True) after a new picture is saved.
+{% endcomment %}
+<div id="sidebar-account" class="dropup" {% if oob %}hx-swap-oob="true"{% endif %}>
+    <button type="button" class="account-button rounded-circle p-0 border-0"
+            data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}'
+            aria-expanded="false" aria-label="Account menu" title="Account">
+        {% include "components/avatar.html" %}
+    </button>
+    <div class="dropdown-menu account-menu">
+        <div class="account-details">
+            {% include "components/avatar.html" with size="lg" %}
+            <div class="min-w-0">
+                {% if user.get_full_name %}<div class="fw-semibold text-truncate">{{ user.get_full_name }}</div>{% endif %}
+                <div class="fw-medium text-truncate" title="{{ user.email|default:user.username }}">{{ user.email|default:user.username }}</div>
+                {# The |date filter formats dates: "F Y" -> "December 2026". #}
+                <div class="text-muted-token body-sm">Joined {{ user.date_joined|date:"F Y" }}</div>
+            </div>
+        </div>
+        <hr class="dropdown-divider">
+        <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#profile-picture-modal">
+            <span class="material-symbols-outlined" aria-hidden="true">add_a_photo</span>
+            Change profile picture
+        </button>
+        <form method="post" action="{% url 'user:logout' %}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="dropdown-item">
+                <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+                Log out
+            </button>
+        </form>
+    </div>
+</div>

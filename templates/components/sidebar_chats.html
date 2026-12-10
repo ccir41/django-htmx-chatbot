@@ -1,0 +1,23 @@
+{% comment %}
+The chat history list. Rendered with the page, and re-rendered by the server
+after every message (with oob=True) so a new chat appears and the newest chat
+moves to the top. Re-sending this little bit of HTML is simpler than writing
+JavaScript to move list items around: the server stays the single source of truth.
+{% endcomment %}
+<div id="sidebar-chats" class="sidebar-full sidebar-chats d-flex flex-column gap-3"
+     {% if oob %}hx-swap-oob="true"{% endif %}>
+    {% if pinned_chats %}
+    <div class="d-flex flex-column gap-1 px-1">
+        <span class="px-2 py-1 fw-medium text-muted-token label-md">Pinned</span>
+        <ul class="list-unstyled d-flex flex-column gap-1 mb-0">
+            {% for chat in pinned_chats %}{% include "components/sidebar_item.html" %}{% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    <div class="d-flex flex-column gap-1 px-1">
+        <span class="px-2 py-1 fw-medium text-muted-token label-md">Recents</span>
+        <ul class="list-unstyled d-flex flex-column gap-1 mb-0">
+            {% for chat in recent_chats %}{% include "components/sidebar_item.html" %}{% endfor %}
+        </ul>
+    </div>
+</div>

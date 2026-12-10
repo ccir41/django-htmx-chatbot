@@ -1,0 +1,19 @@
+{% comment %}
+The profile-picture modal (opened from the account menu with data-bs-toggle="modal").
+
+Its content isn't in the page: it's loaded from the server each time the modal
+opens. Bootstrap fires a "show.bs.modal" event on the modal, and htmx can react
+to any event, even one invented by another library:
+  hx-trigger="show.bs.modal from:#profile-picture-modal"
+So every time it opens, the form is fresh (no old error, no old file).
+{% endcomment %}
+<div class="modal fade" id="profile-picture-modal" tabindex="-1" aria-labelledby="profile-picture-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content confirm-modal"
+             hx-get="{% url 'user:profile_picture' %}"
+             hx-trigger="show.bs.modal from:#profile-picture-modal"
+             hx-swap="innerHTML">
+            <div class="p-5 text-center text-muted-token">Loading…</div>
+        </div>
+    </div>
+</div>

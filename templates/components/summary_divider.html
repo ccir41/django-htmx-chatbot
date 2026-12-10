@@ -1,0 +1,15 @@
+{% load chat_tags %}
+{# Marks the spot where /summarize condensed the conversation. #}
+<div class="summary-divider">
+    <div class="summary-line">
+        <span class="material-symbols-outlined" aria-hidden="true">compress</span>
+        <span>Conversation summarized</span>
+    </div>
+    {% if text %}
+    {# <details> is a native HTML open/close widget, so no JavaScript is needed. #}
+    <details class="summary-details">
+        <summary>View summary</summary>
+        <div class="md">{{ text|markdown }}</div>
+    </details>
+    {% endif %}
+</div>

@@ -1,0 +1,8 @@
+{# The tool running right now, e.g. "Checking the date and time…" (sent by the stream while a tool runs). #}
+{# `running` is a list of ToolLabel objects (chat/llm/tools/labels.py). Empty list = nothing shown.             #}
+{% for label in running %}
+<div class="tool-status">
+    <span class="material-symbols-outlined" aria-hidden="true">{{ label.icon }}</span>
+    <span class="shimmer">{{ label.running }}…</span>
+</div>
+{% endfor %}

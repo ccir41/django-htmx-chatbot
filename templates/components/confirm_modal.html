@@ -1,0 +1,23 @@
+{% comment %}
+One Bootstrap modal, reused for every `hx-confirm` in the app (e.g. deleting a chat).
+app.js fills in the texts and shows it when htmx asks for a confirmation:
+  title   <- data-confirm-title  on the button (default "Are you sure?")
+  text    <- hx-confirm="..."
+  button  <- data-confirm-button on the button (default "OK")
+data-bs-dismiss="modal" is Bootstrap's own: clicking closes the modal, no code needed.
+{% endcomment %}
+<div class="modal fade" id="confirm-modal" tabindex="-1" aria-labelledby="confirm-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content confirm-modal">
+            <div class="modal-header border-0 pb-0">
+                <h2 class="modal-title font-headline fs-5" id="confirm-modal-title">Are you sure?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-muted-token" id="confirm-modal-text"></div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-pill-outline rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger rounded-pill px-3" id="confirm-modal-ok">OK</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,64 @@
+<aside id="sidebar" class="chat-sidebar p-2">
+    <div class="sidebar-top d-flex flex-column gap-3">
+        <!-- Brand & collapse toggle -->
+        <div class="sidebar-head d-flex align-items-center justify-content-between px-2 pt-1">
+            <a href="{% url 'chat:home' %}" class="sidebar-label font-headline fw-semibold fs-5 text-decoration-none text-dark">{{ APP_NAME }}</a>
+            <button
+                type="button"
+                data-sidebar-toggle
+                aria-label="Toggle sidebar"
+                title="Toggle sidebar"
+                class="btn icon-btn rounded-circle d-inline-flex align-items-center justify-content-center p-0"
+            >
+                <span class="material-symbols-outlined fs-5" aria-hidden="true">dock_to_left</span>
+            </button>
+        </div>
+
+        <!-- Primary navigation -->
+        <nav aria-label="Primary navigation">
+            <a href="{% url 'chat:home' %}" title="New chat" class="sidebar-link w-100 d-flex align-items-center gap-2 px-2 py-2">
+                <span class="material-symbols-outlined fs-5" aria-hidden="true">edit_square</span>
+                <span class="sidebar-label fw-medium label-lg">New chat</span>
+            </a>
+        </nav>
+
+        {% if user.is_authenticated %}
+        <!-- Chat history (hidden when the sidebar is collapsed to the icon rail) -->
+        {% include "components/sidebar_chats.html" %}
+        {% endif %}
+    </div>
+
+    {% if user.is_authenticated %}
+    <!-- Signed-in user: the avatar opens the account menu (email, profile picture, log out) -->
+    <div class="sidebar-account-row border-top border-token pt-2 px-1 pb-1 d-flex align-items-center">
+        {% include "components/account_menu.html" %}
+    </div>
+    {% else %}
+    <!-- Expanded: auth prompt -->
+    <div class="sidebar-full">
+        <div class="border-top border-token pt-3 px-2 pb-1 d-flex flex-column gap-2">
+            <div class="d-flex flex-column gap-1">
+                <span class="fw-medium text-dark label-lg">Get responses tailored to you</span>
+                <p class="mb-0 text-muted-token body-sm">Log in to save your chats and pick up where you left off.</p>
+            </div>
+            <div class="d-flex flex-column gap-1">
+                <a href="{% url 'user:login' %}" class="btn btn-pill-outline rounded-pill w-100 py-2">Log in</a>
+                <a href="{% url 'user:register' %}" class="btn rounded-pill w-100 py-1 text-muted-token border-0 label-md">Sign up</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Collapsed: log in icon only -->
+    <div class="sidebar-rail-only justify-content-center pb-1">
+        <a
+            href="{% url 'user:login' %}"
+            aria-label="Log in"
+            title="Log in"
+            class="btn icon-btn rounded-circle d-inline-flex align-items-center justify-content-center p-0"
+        >
+            <span class="material-symbols-outlined fs-5" aria-hidden="true">login</span>
+        </a>
+    </div>
+    {% endif %}
+</aside>
+<div class="sidebar-backdrop" data-sidebar-toggle></div>

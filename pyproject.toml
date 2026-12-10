@@ -1,0 +1,16 @@
+[project]
+name = "django-htmx-chatbot"
+version = "0.1.0"
+description = "A chatbot application built with django and htmx"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "django==6.1.4",
+    "langchain>=1.5.2",
+    "langchain-anthropic>=1.9.0",
+    "mistune>=3.4.0",
+    "pillow>=13.0.0",
+    "psycopg[binary]>=3.3.10",
+    "python-dotenv>=1.2.4",
+    "requests>=2.34.2",
+]

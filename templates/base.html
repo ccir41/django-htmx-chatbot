@@ -1,0 +1,74 @@
+{% load static base_tags %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ APP_NAME }}{% endblock %}</title>
+    {# Bootstrap: its CSS classes everywhere, and its JavaScript for the confirm modal. #}
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+        crossorigin="anonymous"
+    >
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@500;600;700&display=swap"
+        rel="stylesheet"
+    >
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+        rel="stylesheet"
+    >
+    <link
+        rel="stylesheet"
+        href="{% static_v 'css/custom.css' %}"
+    >
+    {% block custom_css %}{% endblock %}
+
+    {# static_v (base/templatetags/base_tags.py) adds ?v=<last change> to our own CSS/JS URLs, #}
+    {# so after you edit them the browser fetches the new file instead of an old saved copy. #}
+
+    {# Scripts live in <head> with `defer`: they run once, after the HTML is parsed. #}
+    {# Because hx-boost only swaps the <body>, they are never loaded twice.          #}
+    {# `integrity` makes the browser refuse the file if the CDN ever serves something else. #}
+
+    {# htmx: lets any HTML element send requests and swap the HTML response into the page. #}
+    <script
+        defer
+        src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js"
+        integrity="sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+"
+        crossorigin="anonymous">
+    </script>
+    {# htmx SSE extension: adds the sse-connect / sse-swap attributes used to stream replies. #}
+    <script
+        defer
+        src="https://cdn.jsdelivr.net/npm/htmx-ext-sse@2.2.4/sse.js"
+        integrity="sha384-QA9wXqexhwzXTuTvuF5QP82pddm3R2hy81UzXi7ioNTqNF2b75hlkkSGjafohhL3"
+        crossorigin="anonymous">
+    </script>
+    {# Bootstrap's JavaScript (the "bundle" includes Popper), used for the confirm modal. #}
+    <script
+        defer
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+        crossorigin="anonymous">
+    </script>
+    <script defer src="{% static_v 'js/app.js' %}"></script>
+    {% block custom_js %}{% endblock %}
+</head>
+{# hx-boost: links and forms load the next page with AJAX and swap only the *inside* of <body>, #}
+{#   so navigation feels instant and the scripts above are not re-run.                         #}
+<body hx-boost="true">
+    {# hx-headers: sent with every htmx request inside this div. Django rejects POSTs without a     #}
+    {#   CSRF token; forms include one via {% csrf_token %}, this covers other elements (hx-post). #}
+    {# Why not on <body>? Logging in changes the token, but hx-boost never replaces <body> itself, #}
+    {#   so an attribute there would keep the old token. This div is replaced on every page.      #}
+    {# `display: contents` makes the div invisible to the layout.                                 #}
+    <div hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' style="display: contents">
+        {% block content %}{% endblock %}
+        {% include "components/confirm_modal.html" %}
+    </div>
+</body>
+</html>

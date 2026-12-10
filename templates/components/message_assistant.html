@@ -1,0 +1,27 @@
+{% load chat_tags %}
+{% comment %}
+One finished assistant answer. Used in two places:
+- chat_thread.html, when a chat page loads,
+- the SSE "done" event (chat/streaming.py), when a streamed answer finishes.
+Same template in both places = the page looks identical before and after a reload.
+{% endcomment %}
+{% if item or error %}
+<div class="msg msg-assistant">
+    {% if item.thinking %}
+    {# Collapsed once the answer is done; click to read how the model got there. #}
+    <details class="msg-thinking">
+        <summary><span class="material-symbols-outlined" aria-hidden="true">neurology</span>Thought process</summary>
+        <div class="md thinking-body">{{ item.thinking|markdown }}</div>
+    </details>
+    {% endif %}
+    {% if item.tools %}{% include "components/tools_used.html" with tools=item.tools %}{% endif %}
+    {% if item.text %}<div class="md">{{ item.text|markdown }}</div>{% endif %}
+    {% if error %}<div class="msg-error">{{ error }}</div>{% endif %}
+
+    {% if load_title %}
+    {# hx-trigger="load": send this request as soon as the element appears on the page. #}
+    {# It asks the server for an AI-written title for this new chat (see views.title). #}
+    <div hx-post="{% url 'chat:title' chat_session.uuid %}" hx-trigger="load" hx-swap="outerHTML"></div>
+    {% endif %}
+</div>
+{% endif %}

@@ -1,0 +1,5 @@
+{% if attachment.is_image %}
+<img class="attachment-thumb" src="{% url 'chat:attachment' attachment.pk %}" alt="">
+{% else %}
+<span class="material-symbols-outlined fs-6" aria-hidden="true">{% if attachment.mime_type == 'application/pdf' %}picture_as_pdf{% else %}description{% endif %}</span>
+{% endif %}

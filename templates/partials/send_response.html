@@ -1,0 +1,21 @@
+{% comment %}
+Response to the composer form (chat/views/messages.py: send).
+
+The normal swap: everything without hx-swap-oob is appended to #thread
+(the form says hx-target="#thread" hx-swap="beforeend").
+{% endcomment %}
+{% include "components/message_user.html" %}
+{% include "components/message_streaming.html" %}
+
+{% comment %}
+Out-of-band swaps: these elements replace the elements with the same id
+elsewhere on the page. One response can update several places at once.
+{% endcomment %}
+{% include "partials/chat_alert.html" with message="" oob=True %}
+{% include "partials/session_input.html" with oob=True %}
+{% include "partials/composer_lists.html" %}
+{% include "partials/think_toggle.html" with oob=True %}
+{% include "components/sidebar_chats.html" with oob=True %}
+
+{# A <title> in an htmx response updates the browser tab's title. #}
+{% if created %}<title>{{ chat_session.session_title }} · {{ APP_NAME }}</title>{% endif %}

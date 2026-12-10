@@ -1,0 +1,13 @@
+{% comment %}
+Options for the slash-command menu (chat/views/messages.py: command_suggestions).
+This HTML is swapped *inside* #command-menu. app.js handles the keyboard
+(arrows, Tab/Enter, Esc) and clicks, using the data-command attribute.
+{% endcomment %}
+{% for command in commands %}
+<button type="button" role="option" data-command="{{ command.name }}"
+        class="command-option {% if forloop.first %}active{% endif %}"
+        aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
+    <span class="command-name">{{ command.name }}</span>
+    <span class="command-description">{{ command.description }}</span>
+</button>
+{% endfor %}

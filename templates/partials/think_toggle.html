@@ -1,0 +1,15 @@
+{% comment %}
+The "Think" toggle in the composer. It's a plain checkbox (sent with the form as
+think=on when ticked), styled as a pill. CSS highlights it with :has(input:checked),
+so there's no JavaScript. The browser's own checkbox stays keyboard-accessible.
+
+Why re-send it out of band (oob=True) after each message? The form is cleared with
+form.reset(), which would also untick the box. The server sends it back ticked
+(it remembers the choice in request.session), so Think mode stays on.
+{% endcomment %}
+<label id="think-toggle" class="think-toggle" title="Think longer for harder questions"
+       {% if oob %}hx-swap-oob="true"{% endif %}>
+    <input type="checkbox" name="think" class="visually-hidden" {% if think %}checked{% endif %}>
+    <span class="material-symbols-outlined" aria-hidden="true">neurology</span>
+    <span>Think</span>
+</label>

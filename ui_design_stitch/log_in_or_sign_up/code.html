@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in or Sign up — ChatGPT</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    :root {
+      --bs-body-font-family: 'Instrument Sans', sans-serif;
+      --bs-body-color: #0D0D0D;
+      --bs-body-bg: #FFFFFF;
+      --surface-hover: #F3F3F3;
+      --text-muted-token: #5C5F60;
+      --border-token: #E5E5E5;
+    }
+    body {
+      font-family: var(--bs-body-font-family);
+      color: var(--bs-body-color);
+      background-color: var(--bs-body-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-headline { font-family: 'Red Hat Text', sans-serif; }
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .btn-pill-dark {
+      background-color: #0D0D0D; color: #FFFFFF; border: 1px solid #0D0D0D;
+      font-size: 14px; font-weight: 500;
+    }
+    .btn-pill-dark:hover { background-color: #1C1B1B; color: #FFFFFF; }
+    .btn-pill-outline {
+      background-color: #FFFFFF; color: #0D0D0D; border: 1px solid var(--border-token);
+      font-size: 14px; font-weight: 500;
+    }
+    .btn-pill-outline:hover { background-color: var(--surface-hover); color: #0D0D0D; }
+    .auth-switcher {
+      background-color: var(--surface-hover);
+      border: 1px solid var(--border-token);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+    }
+    .auth-tab {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted-token);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 6px 16px;
+    }
+    .auth-tab.active {
+      background-color: #FFFFFF;
+      color: #0D0D0D;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+    .form-control-token {
+      border: 1px solid var(--border-token);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+    .form-control-token:focus {
+      border-color: #0D0D0D;
+      box-shadow: 0 0 0 1px #0D0D0D;
+    }
+    .text-muted-token { color: var(--text-muted-token); }
+    .border-token { border-color: var(--border-token) !important; }
+  </style>
+</head>
+<body>
+  <div class="min-vh-100 d-flex flex-column justify-content-between bg-white px-4 py-3">
+    <!-- Top Brand Header -->
+    <header class="d-flex align-items-center justify-content-between">
+      <a href="../chat-home/ChatHome.html" class="font-headline fw-semibold fs-5 text-decoration-none text-dark" data-design-text-token="headline-md">ChatGPT</a>
+      <a href="../chat-home/ChatHome.html" class="d-inline-flex align-items-center gap-1 text-decoration-none text-muted-token fw-medium" style="font-size: 14px;">
+        <span class="material-symbols-outlined fs-6" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-lg">Back to chat</span>
+      </a>
+    </header>
+
+    <!-- Centered Auth Card -->
+    <main class="flex-grow-1 d-flex align-items-center justify-content-center py-5">
+      <div class="w-100 d-flex flex-column gap-4" style="max-width: 384px;">
+        <div class="d-flex flex-column align-items-center gap-1 text-center">
+          <h1 id="auth-heading" class="font-headline fw-medium text-dark mb-0" style="font-size: 28px;" data-design-text-token="headline-lg">Welcome back</h1>
+          <p id="auth-subheading" class="mb-0 text-muted-token" style="font-size: 14px;" data-design-text-token="body-md">Log in or sign up to save your chat history.</p>
+        </div>
+
+        <!-- Mode Switcher (Log in / Sign up) -->
+        <div class="auth-switcher rounded-pill" role="tablist" aria-label="Authentication mode">
+          <button
+            id="tab-login"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            class="auth-tab active rounded-pill"
+          >
+            <span data-design-text-token="label-lg">Log in</span>
+          </button>
+          <button
+            id="tab-signup"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="auth-tab rounded-pill"
+          >
+            <span data-design-text-token="label-lg">Sign up</span>
+          </button>
+        </div>
+
+        <!-- Auth Form -->
+        <form action="../authenticated-chat/AuthenticatedChat.html" class="d-flex flex-column gap-3">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="d-flex flex-column gap-1 w-100">
+            <span class="fw-medium text-dark" style="font-size: 12px;" data-design-text-token="label-md">Email address</span>
+            <input
+              type="email"
+              required
+              placeholder="you@example.com"
+              value="shishir.subedi@example.com"
+              class="form-control form-control-token"
+            >
+          </label>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="password" class="d-flex flex-column gap-1 w-100">
+            <span class="fw-medium text-dark" style="font-size: 12px;" data-design-text-token="label-md">Password</span>
+            <input
+              type="password"
+              required
+              placeholder="Enter your password"
+              value="••••••••••••"
+              class="form-control form-control-token"
+            >
+          </label>
+
+          <button
+            id="auth-submit-btn"
+            data-component-id="button-primary"
+            data-component-type="button"
+            data-component-variant="primary"
+            type="submit"
+            class="btn btn-pill-dark rounded-pill w-100 py-2"
+          >
+            <span id="auth-submit-label" data-design-text-token="label-lg">Log in</span>
+          </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="d-flex align-items-center gap-2">
+          <div class="flex-grow-1 border-top border-token"></div>
+          <span class="fw-medium text-muted-token" style="font-size: 11px;" data-design-text-token="label-sm">OR</span>
+          <div class="flex-grow-1 border-top border-token"></div>
+        </div>
+
+        <!-- Social Login Alternatives -->
+        <div class="d-flex flex-column gap-2">
+          <a
+            href="../authenticated-chat/AuthenticatedChat.html"
+            data-component-id="button-secondary"
+            data-component-type="button"
+            data-component-variant="secondary"
+            class="btn btn-pill-outline rounded-pill w-100 py-2 d-inline-flex align-items-center justify-content-center gap-2"
+          >
+            <span class="material-symbols-outlined fs-6" aria-hidden="true">account_circle</span>
+            <span data-design-text-token="label-lg">Continue with Google</span>
+          </a>
+          <a
+            href="../authenticated-chat/AuthenticatedChat.html"
+            data-component-id="button-secondary"
+            data-component-type="button"
+            data-component-variant="secondary"
+            class="btn btn-pill-outline rounded-pill w-100 py-2 d-inline-flex align-items-center justify-content-center gap-2"
+          >
+            <span class="material-symbols-outlined fs-6" aria-hidden="true">phone_iphone</span>
+            <span data-design-text-token="label-lg">Continue with Apple</span>
+          </a>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-2">
+      <p class="mb-0 text-muted-token" style="font-size: 12px;" data-design-text-token="body-sm">
+        <a href="#" class="text-muted-token">Terms of use</a> · <a href="#" class="text-muted-token">Privacy policy</a>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var tabLogin = document.getElementById('tab-login');
+      var tabSignup = document.getElementById('tab-signup');
+      var heading = document.getElementById('auth-heading');
+      var submitLabel = document.getElementById('auth-submit-label');
+
+      function setMode(mode) {
+        if (mode === 'signup') {
+          tabSignup.setAttribute('aria-selected', 'true');
+          tabLogin.setAttribute('aria-selected', 'false');
+          tabSignup.classList.add('active');
+          tabLogin.classList.remove('active');
+          heading.textContent = 'Create your account';
+          submitLabel.textContent = 'Sign up';
+        } else {
+          tabLogin.setAttribute('aria-selected', 'true');
+          tabSignup.setAttribute('aria-selected', 'false');
+          tabLogin.classList.add('active');
+          tabSignup.classList.remove('active');
+          heading.textContent = 'Welcome back';
+          submitLabel.textContent = 'Log in';
+        }
+      }
+
+      tabLogin.addEventListener('click', function () { setMode('login'); });
+      tabSignup.addEventListener('click', function () { setMode('signup'); });
+
+      try {
+        if (window.location.search.indexOf('mode=signup') !== -1) {
+          setMode('signup');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% comment %}
+The tools an answer used, as one collapsed row: "Used 2 tools". Opening it lists
+each call with its human-friendly label, its input and its result.
+`tools` comes from ChatSession.display_items() in chat/models.py (-> chat/llm/tools/labels.py: describe_call).
+{% endcomment %}
+<details class="tools-used">
+    <summary>
+        <span class="material-symbols-outlined" aria-hidden="true">handyman</span>
+        Used {{ tools|length }} tool{{ tools|length|pluralize }}
+        <span class="material-symbols-outlined chevron" aria-hidden="true">expand_more</span>
+    </summary>
+    <ul class="tool-list">
+        {% for tool in tools %}
+        <li class="tool-item {% if tool.status == 'error' %}is-error{% endif %}">
+            <span class="material-symbols-outlined tool-icon" aria-hidden="true">{{ tool.icon }}</span>
+            <div class="tool-text">
+                <div>
+                    <span class="tool-label">{{ tool.label }}</span>
+                    {% if tool.detail %}<code class="tool-detail">{{ tool.detail }}</code>{% endif %}
+                </div>
+                {# truncatechars: keep long results to one readable line. #}
+                {% if tool.status == 'error' %}
+                {# The model saw "Tool failed: ..." (chat/llm/reply.py); people just need the reason. #}
+                <div class="tool-result">Failed: {{ tool.result|cut:"Tool failed: "|truncatechars:120 }}</div>
+                {% elif tool.sources %}
+                {# Web search: list the pages it found as links (opened in a new tab). #}
+                <ol class="tool-sources">
+                    {% for source in tool.sources %}
+                    <li><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a>
+                        <span class="tool-source-host">{{ source.url|cut:"https://"|cut:"http://"|truncatechars:40 }}</span></li>
+                    {% endfor %}
+                </ol>
+                {% elif tool.result %}
+                <div class="tool-result">{{ tool.result|truncatechars:120 }}</div>
+                {% endif %}
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+</details>

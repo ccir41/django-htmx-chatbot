@@ -1,0 +1,7 @@
+{# Response to a file upload (chat/views/attachments.py: upload_attachments). Chips are appended to #attachment-list. #}
+{% for attachment in attachments %}
+    {% include "components/attachment_chip.html" with removable=True %}
+{% endfor %}
+
+{# Out of band: list rejected files, or hide the alert if everything was fine. #}
+{% include "partials/chat_alert.html" %}

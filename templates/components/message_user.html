@@ -1,0 +1,9 @@
+{# Django escapes {{ text }} automatically, so HTML typed by the user shows as plain text. #}
+<div class="msg msg-user">
+    {% if attachments %}
+    <div class="msg-attachments">
+        {% for attachment in attachments %}{% include "components/attachment_chip.html" %}{% endfor %}
+    </div>
+    {% endif %}
+    {% if text %}<div class="bubble">{{ text }}</div>{% endif %}
+</div>

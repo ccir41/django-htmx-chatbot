@@ -1,0 +1,16 @@
+{# Usage: {% include "components/input_field.html" with field=form.email type="email" %} #}
+<label for="{{ field.id_for_label }}" class="d-flex flex-column gap-1 w-100">
+    <span class="fw-medium text-dark label-md">{{ field.label }}</span>
+    <input
+        type="{{ type|default:'text' }}"
+        id="{{ field.id_for_label }}"
+        name="{{ field.html_name }}"
+        {% if type != 'password' and field.value %}value="{{ field.value }}"{% endif %}
+        {% if field.field.required %}required{% endif %}
+        {% for name, val in field.field.widget.attrs.items %}{% if val is True %}{{ name }}{% else %}{{ name }}="{{ val }}"{% endif %} {% endfor %}
+        class="form-control form-control-token {% if field.errors %}is-invalid{% endif %}"
+    >
+    {% for error in field.errors %}
+    <span class="field-error">{{ error }}</span>
+    {% endfor %}
+</label>

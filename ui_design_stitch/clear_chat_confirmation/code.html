@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clear Chat Confirmation — ChatGPT</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    :root {
+      --bs-body-font-family: 'Instrument Sans', sans-serif;
+      --bs-body-color: #0D0D0D;
+      --bs-body-bg: #FFFFFF;
+      --surface-sidebar: #F9F9F9;
+      --surface-hover: #F3F3F3;
+      --text-muted-token: #5C5F60;
+      --border-token: #E5E5E5;
+      --accent-blue: #276EEC;
+    }
+    body {
+      font-family: var(--bs-body-font-family);
+      color: var(--bs-body-color);
+      background-color: var(--bs-body-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-headline { font-family: 'Red Hat Text', sans-serif; }
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .chat-sidebar {
+      width: 256px;
+      flex-shrink: 0;
+      background-color: var(--surface-sidebar);
+      border-right: 1px solid var(--border-token);
+    }
+    .sidebar-link {
+      color: #0D0D0D;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background-color 100ms ease-out;
+    }
+    .sidebar-link:hover, .sidebar-link.active { background-color: var(--surface-hover); color: #0D0D0D; }
+    .icon-btn {
+      width: 36px; height: 36px; flex-shrink: 0;
+      color: var(--text-muted-token);
+      border: 0; background: transparent;
+    }
+    .icon-btn:hover { background-color: var(--surface-hover); color: #0D0D0D; }
+    .voice-btn {
+      width: 36px; height: 36px; flex-shrink: 0;
+      background-color: var(--accent-blue);
+      color: #FFFFFF;
+    }
+    .btn-pill-dark {
+      background-color: #0D0D0D; color: #FFFFFF; border: 1px solid #0D0D0D;
+      font-size: 14px; font-weight: 500;
+    }
+    .btn-pill-dark:hover { background-color: #1C1B1B; color: #FFFFFF; }
+    .btn-pill-outline {
+      background-color: #FFFFFF; color: #0D0D0D; border: 1px solid var(--border-token);
+      font-size: 14px; font-weight: 500;
+    }
+    .btn-pill-outline:hover { background-color: var(--surface-hover); color: #0D0D0D; }
+    .text-muted-token { color: var(--text-muted-token); }
+    .border-token { border-color: var(--border-token) !important; }
+    .modal-backdrop-scrim {
+      background-color: rgba(0, 0, 0, 0.10);
+      z-index: 1050;
+    }
+    .modal-card {
+      max-width: 448px;
+      border: 1px solid var(--border-token);
+      border-radius: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="position-relative d-flex min-vh-100 bg-white">
+    <!-- Left Sidebar (Identical Shell) -->
+    <aside class="chat-sidebar min-vh-100 d-flex flex-column justify-content-between p-2">
+      <div class="d-flex flex-column gap-3">
+        <div class="d-flex align-items-center justify-content-between px-2 pt-1">
+          <a href="../chat-home/ChatHome.html" class="font-headline fw-semibold fs-5 text-decoration-none text-dark" data-design-text-token="headline-md">ChatGPT</a>
+          <button
+            data-component-id="button-icon"
+            data-component-type="button"
+            data-component-variant="icon"
+            type="button"
+            aria-label="Toggle sidebar"
+            class="btn icon-btn rounded-circle d-inline-flex align-items-center justify-content-center p-0"
+          >
+            <span class="material-symbols-outlined fs-5" aria-hidden="true">dock_to_left</span>
+          </button>
+        </div>
+
+        <nav aria-label="Primary navigation">
+          <a
+            href="ClearChatModal.html"
+            data-component-id="button-with-icon"
+            data-component-type="button"
+            data-component-variant="with-icon"
+            class="sidebar-link w-100 d-flex align-items-center gap-2 px-2 py-2"
+          >
+            <span class="material-symbols-outlined fs-5" aria-hidden="true">edit_square</span>
+            <span class="fw-medium" style="font-size: 14px;" data-design-text-token="label-lg">New chat</span>
+          </a>
+        </nav>
+
+        <div class="d-flex flex-column gap-1 px-1">
+          <span class="px-2 py-1 fw-medium text-muted-token" style="font-size: 12px;" data-design-text-token="label-md">Recent chats</span>
+          <nav aria-label="Chat history">
+            <ul
+              data-component-id="list-interactive"
+              data-component-type="list"
+              data-component-variant="interactive"
+              class="list-unstyled d-flex flex-column gap-1 mb-0"
+            >
+              <li>
+                <a href="#" aria-current="page" class="sidebar-link active d-block px-2 py-2" style="font-size: 14px;">
+                  <span data-design-text-token="body-md">Python script optimization</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" class="sidebar-link d-block px-2 py-2" style="font-size: 14px;">
+                  <span data-design-text-token="body-md">Weekly meal prep ideas</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" class="sidebar-link d-block px-2 py-2" style="font-size: 14px;">
+                  <span data-design-text-token="body-md">Travel itinerary for Kyoto</span>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+
+      <div class="border-top border-token pt-3 px-2 pb-1 d-flex flex-column gap-2">
+        <div class="d-flex flex-column gap-1">
+          <span class="fw-medium text-dark" style="font-size: 14px;" data-design-text-token="label-lg">Get responses tailored to you</span>
+          <p class="mb-0 text-muted-token" style="font-size: 12px; line-height: 16px;" data-design-text-token="body-sm">Log in to get answers based on saved chats, plus create images and upload files.</p>
+        </div>
+        <div class="d-flex flex-column gap-1">
+          <a
+            href="../auth/LoginSignup.html"
+            data-component-id="button-secondary"
+            data-component-type="button"
+            data-component-variant="secondary"
+            class="btn btn-pill-outline rounded-pill w-100 py-2"
+          >
+            <span data-design-text-token="label-lg">Log in</span>
+          </a>
+          <a
+            href="../auth/LoginSignup.html?mode=signup"
+            class="btn rounded-pill w-100 py-1 text-muted-token border-0"
+            style="font-size: 12px; font-weight: 500;"
+          >
+            <span data-design-text-token="label-md">Sign up</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace with Active Conversation Behind Modal -->
+    <div class="flex-grow-1 min-vh-100 d-flex flex-column justify-content-between bg-white">
+      <header class="d-flex align-items-center justify-content-end gap-2 px-4 py-3">
+        <a
+          href="../auth/LoginSignup.html"
+          data-component-id="button-primary"
+          data-component-type="button"
+          data-component-variant="primary"
+          class="btn btn-pill-dark rounded-pill px-3 py-2"
+        >
+          <span data-design-text-token="label-lg">Log in</span>
+        </a>
+        <a
+          href="../auth/LoginSignup.html?mode=signup"
+          data-component-id="button-secondary"
+          data-component-type="button"
+          data-component-variant="secondary"
+          class="btn btn-pill-outline rounded-pill px-3 py-2"
+        >
+          <span data-design-text-token="label-lg">Sign up for free</span>
+        </a>
+      </header>
+
+      <!-- Active Chat Thread -->
+      <main class="flex-grow-1 d-flex flex-column align-items-center px-4 py-3">
+        <div class="w-100 d-flex flex-column gap-4" style="max-width: 672px;">
+          <section class="d-flex flex-column gap-2">
+            <h2 class="font-headline fw-semibold mb-0" style="font-size: 16px;" data-design-text-token="headline-sm">Technology and coding</h2>
+            <ul class="mb-0 ps-4 d-flex flex-column gap-1" style="font-size: 14px;">
+              <li><span data-design-text-token="body-md">Write and debug Python, JavaScript, HTML, CSS, and other code.</span></li>
+              <li><span data-design-text-token="body-md">Build websites and applications.</span></li>
+              <li><span data-design-text-token="body-md">Explain AI, cybersecurity, and technology.</span></li>
+              <li><span data-design-text-token="body-md">Help troubleshoot computer and phone problems.</span></li>
+            </ul>
+          </section>
+
+          <section class="d-flex flex-column gap-2">
+            <h2 class="font-headline fw-semibold mb-0" style="font-size: 16px;" data-design-text-token="headline-sm">Research and planning</h2>
+            <ul class="mb-0 ps-4 d-flex flex-column gap-1" style="font-size: 14px;">
+              <li><span data-design-text-token="body-md">Find restaurants, hotels, and local businesses.</span></li>
+              <li><span data-design-text-token="body-md">Research companies, people, and news.</span></li>
+              <li><span data-design-text-token="body-md">Find useful learning resources.</span></li>
+            </ul>
+          </section>
+
+          <section class="d-flex flex-column gap-2">
+            <h2 class="font-headline fw-semibold mb-0" style="font-size: 16px;" data-design-text-token="headline-sm">Work and productivity</h2>
+            <p class="mb-0" style="font-size: 14px;" data-design-text-token="body-md">Draft emails, summarize meeting notes, and organize project milestones.</p>
+          </section>
+        </div>
+      </main>
+
+      <!-- Bottom Composer -->
+      <footer class="px-4 pb-4 pt-2 d-flex justify-content-center">
+        <div class="w-100 d-flex align-items-center gap-2 rounded-pill bg-white border border-token px-3 py-2" style="max-width: 672px;">
+          <span class="material-symbols-outlined fs-5 text-dark" aria-hidden="true">add</span>
+          <span class="flex-grow-1 text-muted-token" style="font-size: 16px;" data-design-text-token="body-lg">Ask ChatGPT</span>
+          <span class="material-symbols-outlined fs-5 text-muted-token" aria-hidden="true">mic</span>
+          <span class="voice-btn rounded-circle d-inline-flex align-items-center justify-content-center">
+            <span class="material-symbols-outlined fs-5" aria-hidden="true">graphic_eq</span>
+          </span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Scrim + Centered Clear Current Chat Modal -->
+    <div class="position-fixed top-0 start-0 w-100 h-100 modal-backdrop-scrim d-flex align-items-center justify-content-center p-3">
+      <div
+        role="dialog"
+        aria-modal="true"
+        data-component-id="modal-standard"
+        data-component-type="modal"
+        data-component-variant="standard"
+        aria-labelledby="clear-chat-title"
+        aria-describedby="clear-chat-desc"
+        class="modal-card bg-white text-dark p-4 w-100 shadow-lg d-flex flex-column gap-4"
+      >
+        <header class="d-flex align-items-center justify-content-between gap-3">
+          <h1 id="clear-chat-title" class="font-headline fw-semibold mb-0" style="font-size: 20px;" data-design-text-token="headline-md">Clear current chat?</h1>
+          <a
+            href="../chat-home/ChatHome.html"
+            aria-label="Close dialog"
+            class="btn icon-btn rounded-circle d-inline-flex align-items-center justify-content-center p-0"
+          >
+            <span class="material-symbols-outlined fs-5" aria-hidden="true">close</span>
+          </a>
+        </header>
+
+        <p id="clear-chat-desc" class="mb-0 text-muted-token text-center" style="font-size: 14px;" data-design-text-token="body-md">
+          To start a new chat, your current conversation will be discarded. <strong class="fw-semibold text-dark">Sign up</strong> or <strong class="fw-semibold text-dark">log in</strong> to save chats.
+        </p>
+
+        <footer class="d-flex flex-column gap-2">
+          <a
+            href="../chat-home/ChatHome.html"
+            data-component-id="button-primary"
+            data-component-type="button"
+            data-component-variant="primary"
+            class="btn btn-pill-dark rounded-pill w-100 py-2"
+          >
+            <span data-design-text-token="label-lg">Clear chat</span>
+          </a>
+          <a
+            href="../auth/LoginSignup.html"
+            data-component-id="button-secondary"
+            data-component-type="button"
+            data-component-variant="secondary"
+            class="btn btn-pill-outline rounded-pill w-100 py-2"
+          >
+            <span data-design-text-token="label-lg">Log in</span>
+          </a>
+        </footer>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

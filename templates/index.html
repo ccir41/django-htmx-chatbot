@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}{% if chat_session %}{{ chat_session.session_title }} · {% endif %}{{ APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="app-shell bg-white">
+    {% include "components/sidebar.html" %}
+
+    <!-- Main workspace. Until #thread has a message, CSS shows the centered "empty" layout. -->
+    <div id="chat-root" class="app-main bg-white">
+        <header class="d-flex align-items-center justify-content-between gap-2 px-4 py-3">
+            <button
+                type="button"
+                data-sidebar-toggle
+                aria-label="Open sidebar"
+                class="btn icon-btn sidebar-open-btn rounded-circle align-items-center justify-content-center p-0"
+            >
+                <span class="material-symbols-outlined fs-5" aria-hidden="true">menu</span>
+            </button>
+
+            {% if not user.is_authenticated %}
+            <div class="d-flex align-items-center gap-2 ms-auto">
+                <a href="{% url 'user:login' %}" class="btn btn-pill-dark rounded-pill px-3 py-2">Log in</a>
+                <a href="{% url 'user:register' %}" class="btn btn-pill-outline rounded-pill px-3 py-2">Sign up for free</a>
+            </div>
+            {% endif %}
+        </header>
+
+        <!-- Conversation. New messages are appended here by the composer form below. -->
+        <div id="chat-scroll" class="chat-scroll">
+            <div id="thread" class="chat-column">{% include "components/chat_thread.html" %}</div>
+        </div>
+
+        <!-- Composer (centered under the heading until the first message) -->
+        <div class="chat-bottom px-4">
+            <div class="chat-column">
+                {% include "components/messages.html" %}
+
+                <h1 class="chat-hero font-headline fw-medium text-dark text-center display-lg">
+                    {% if user.is_authenticated %}What's on your mind today?{% else %}Where should we begin?{% endif %}
+                </h1>
+
+                {# Errors from the server are swapped in here "out of band" (see chat/views/common.py: alert). #}
+                {% include "partials/chat_alert.html" %}
+
+                {% comment %}
+                The composer. Read the htmx attributes like a sentence:
+                  hx-post          on submit, POST the form to chat:send ...
+                  hx-target        ... and put the HTML that comes back into #thread ...
+                  hx-swap          ... at the end (after the existing messages).
+                  hx-sync          if a request is already running, ignore new submits.
+                  hx-disabled-elt  disable the send button while the request runs.
+                  hx-indicator     put the "htmx-request" class on #send-btn meanwhile (CSS shows a spinner).
+                  hx-on:message-sent  the server sends an "HX-Trigger: message-sent" header
+                                   when it accepted the message; then we clear the form.
+                  hx-disinherit="*"  most hx-* attributes are inherited by child elements.
+                                   Several children here make their own requests (textarea,
+                                   stop button, chip remove buttons), and they should NOT
+                                   inherit hx-target="#thread" etc. This switches that off.
+                {% endcomment %}
+                <form id="chat-form"
+                      hx-post="{% url 'chat:send' %}"
+                      hx-target="#thread"
+                      hx-swap="beforeend"
+                      hx-sync="this:drop"
+                      hx-disabled-elt="find #send-btn"
+                      hx-indicator="#send-btn"
+                      hx-on:message-sent="this.reset()"
+                      hx-disinherit="*"
+                      class="composer-pill position-relative w-100 d-flex flex-wrap align-items-end gap-2 px-3 py-2 shadow-sm">
+                    {% csrf_token %}
+                    {# Which chat this is. Empty on the new-chat screen; the server fills it in #}
+                    {# (out-of-band swap) once the chat has been created.                     #}
+                    {% include "partials/session_input.html" %}
+
+                    {# Slash-command suggestions, filled by the textarea's hx-get below. Hidden when empty. #}
+                    <div id="command-menu" class="command-menu" role="listbox"></div>
+
+                    {# Chips for uploaded files (with their hidden attachment_ids inputs) are appended here. #}
+                    <div id="attachment-list" class="attachment-list"></div>
+
+                    {# Opens the file picker of the hidden #attachment-input below. #}
+                    <button id="attach-btn" type="button" aria-label="Attach files" title="Attach files (JPG, PNG, PDF, TXT, MD)"
+                            hx-on:click="document.getElementById('attachment-input').click()"
+                            class="btn icon-btn rounded-circle d-inline-flex align-items-center justify-content-center p-0 text-dark">
+                        <span class="material-symbols-outlined fs-5 when-idle" aria-hidden="true">attach_file</span>
+                        <span class="material-symbols-outlined fs-5 when-busy spin" aria-hidden="true">progress_activity</span>
+                    </button>
+
+                    {% comment %}
+                    Typing "/" asks the server for matching commands:
+                      hx-get      GET chat:commands?message=<the text>
+                      hx-trigger  on "input" events, but only [when this filter is true]: the
+                                  text starts with "/", or the menu is open and needs closing,
+                                  so normal messages send nothing. Two gotchas: the filter must
+                                  come right after the event name, and it must return exactly
+                                  `true` (`!!` turns "an element or null" into true/false). Then: only if the text really changed
+                                  (changed), and once typing pauses for 150ms (delay).
+                      hx-sync     a newer request replaces (cancels) an older one still running.
+                    {% endcomment %}
+                    <textarea
+                        id="chat-input"
+                        name="message"
+                        rows="1"
+                        placeholder="Ask {{ APP_NAME }} or type / for commands"
+                        aria-label="Ask {{ APP_NAME }}"
+                        autocomplete="off"
+                        autofocus
+                        hx-get="{% url 'chat:commands' %}"
+                        hx-trigger="input[this.value.startsWith('/') || !!this.form.querySelector('.command-option')] changed delay:150ms"
+                        hx-target="#command-menu"
+                        hx-swap="innerHTML"
+                        hx-sync="this:replace"
+                        class="form-control composer-input border-0 bg-transparent px-1"
+                    ></textarea>
+                    {% include "partials/think_toggle.html" %}
+                    <button id="send-btn" type="submit" aria-label="Send message"
+                            class="btn voice-btn rounded-circle d-inline-flex align-items-center justify-content-center p-0">
+                        <span class="material-symbols-outlined fs-5 when-idle" aria-hidden="true">arrow_upward</span>
+                        <span class="material-symbols-outlined fs-5 when-busy spin" aria-hidden="true">progress_activity</span>
+                    </button>
+                    {# Only visible while an answer streams (pure CSS, see .msg-streaming in custom.css). #}
+                    {# A button inside a form sends the form's fields too, so the server gets session_uuid. #}
+                    <button id="stop-btn" type="button" aria-label="Stop generating"
+                            hx-post="{% url 'chat:stop' %}"
+                            hx-swap="none"
+                            class="btn voice-btn rounded-circle align-items-center justify-content-center p-0">
+                        <span class="material-symbols-outlined fs-5" aria-hidden="true">stop</span>
+                    </button>
+                </form>
+
+                {% comment %}
+                The file picker. It lives *outside* the form on purpose: files are uploaded
+                the moment they're picked (hx-trigger="change"), and the form must not
+                upload them a second time when the message is sent.
+                  hx-encoding="multipart/form-data"  the encoding needed to send files.
+                  hx-target / hx-swap   append the returned chips to #attachment-list.
+                  hx-indicator          spinner on the paperclip while uploading.
+                  hx-on::after-request  clear the input, so picking the same file again works.
+                {% endcomment %}
+                <input type="file" id="attachment-input" name="files" multiple hidden
+                       accept="{{ attachment_accept }}"
+                       hx-post="{% url 'chat:upload' %}"
+                       hx-trigger="change"
+                       hx-encoding="multipart/form-data"
+                       hx-target="#attachment-list"
+                       hx-swap="beforeend"
+                       hx-indicator="#attach-btn"
+                       hx-on::after-request="this.value = ''">
+            </div>
+
+            <footer class="py-2 text-center">
+                <p class="mb-0 text-muted-token body-sm">
+                    {{ APP_NAME }} can make mistakes. Check important information. Type <code>/summarize</code> to condense a long chat.
+                </p>
+            </footer>
+        </div>
+    </div>
+</div>
+{# Outside the sidebar on purpose: Bootstrap modals belong at the top level of the page. #}
+{% if user.is_authenticated %}{% include "user/profile_picture_modal.html" %}{% endif %}
+{% endblock %}

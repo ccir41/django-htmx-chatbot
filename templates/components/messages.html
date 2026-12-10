@@ -1,0 +1,9 @@
+{% if messages %}
+<div class="d-flex flex-column gap-2">
+    {% for message in messages %}
+    <div class="alert alert-token {% if message.tags == 'error' %}alert-token-error{% endif %} mb-0" role="alert">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}

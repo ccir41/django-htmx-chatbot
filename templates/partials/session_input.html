@@ -1,0 +1,3 @@
+{# The current chat's uuid, sent with every message. Same OOB idea as chat_alert.html. #}
+<input type="hidden" id="session-uuid" name="session_uuid" value="{{ chat_session.uuid|default:'' }}"
+       {% if oob %}hx-swap-oob="true"{% endif %}>

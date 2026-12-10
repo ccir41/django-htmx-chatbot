@@ -1,0 +1,18 @@
+{% comment %}
+The error box above the composer.
+- In index.html it is included normally (empty and hidden), as a placeholder.
+- In htmx responses it is included with oob=True. `hx-swap-oob="true"` means
+  "find the element with the same id on the page and replace it with me",
+  wherever it is, independent of the request's hx-target. That's an
+  "out-of-band" (OOB) swap. An empty message hides the box again.
+Only add hx-swap-oob in htmx responses: on a full page, htmx would treat it as
+an OOB swap too and pull the element out of the page.
+{% endcomment %}
+<div id="chat-alert" class="alert-token alert-token-error mb-2" role="alert"
+     {% if oob %}hx-swap-oob="true"{% endif %} {% if not message %}hidden{% endif %}>
+    {{ message }}
+    {% if login_required %}
+    <a href="{% url 'user:login' %}" class="fw-semibold ms-2">Log in</a>
+    <a href="{% url 'user:register' %}" class="fw-semibold ms-2">Sign up</a>
+    {% endif %}
+</div>

@@ -1,0 +1,4 @@
+{# After renaming (or cancelling): the normal sidebar entry, which replaces the form. #}
+{% include "components/sidebar_item.html" %}
+{# A <title> in an htmx response updates the browser tab: only for the chat on screen. #}
+{% if current_session.pk == chat.pk %}<title>{{ chat.session_title }} · {{ APP_NAME }}</title>{% endif %}

@@ -1,0 +1,11 @@
+{# All messages of a chat, rendered on the server when the page loads. #}
+{# `items` comes from ChatSession.display_items().                 #}
+{% for item in items %}
+    {% if item.kind == 'user' %}
+        {% include "components/message_user.html" with text=item.text attachments=item.attachments %}
+    {% elif item.kind == 'assistant' %}
+        {% include "components/message_assistant.html" %}
+    {% elif item.kind == 'summary' %}
+        {% include "components/summary_divider.html" with text=item.text %}
+    {% endif %}
+{% endfor %}

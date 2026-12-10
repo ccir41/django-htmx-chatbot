@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-vh-100 d-flex flex-column justify-content-between bg-white px-4 py-3">
+    <!-- Top brand header -->
+    <header class="d-flex align-items-center justify-content-between">
+        <a href="{% url 'chat:home' %}" class="font-headline fw-semibold fs-5 text-decoration-none text-dark">{{ APP_NAME }}</a>
+        <a href="{% url 'chat:home' %}" class="d-inline-flex align-items-center gap-1 text-decoration-none text-muted-token fw-medium label-lg">
+            <span class="material-symbols-outlined fs-6" aria-hidden="true">arrow_back</span>
+            <span>Back to chat</span>
+        </a>
+    </header>
+
+    <!-- Centered auth card -->
+    <main class="flex-grow-1 d-flex align-items-center justify-content-center py-5">
+        <div class="w-100 d-flex flex-column gap-4" style="max-width: 384px;">
+            <div class="d-flex flex-column align-items-center gap-1 text-center">
+                <h1 class="font-headline fw-medium text-dark mb-0 headline-lg">{% block heading %}{% endblock %}</h1>
+                <p class="mb-0 text-muted-token body-md">{% block subheading %}{% endblock %}</p>
+            </div>
+
+            {% include "components/messages.html" %}
+
+            <!-- Mode switcher -->
+            <div class="auth-switcher rounded-pill" role="tablist" aria-label="Authentication mode">
+                <a
+                    role="tab"
+                    aria-selected="{% block login_selected %}false{% endblock %}"
+                    href="{% url 'user:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}"
+                    class="auth-tab rounded-pill {% block login_tab_class %}{% endblock %}"
+                >Log in</a>
+                <a
+                    role="tab"
+                    aria-selected="{% block register_selected %}false{% endblock %}"
+                    href="{% url 'user:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}"
+                    class="auth-tab rounded-pill {% block register_tab_class %}{% endblock %}"
+                >Sign up</a>
+            </div>
+
+            <!-- Form -->
+            <form method="post" novalidate class="d-flex flex-column gap-3">
+                {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-token alert-token-error mb-0" role="alert">
+                    {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                </div>
+                {% endif %}
+
+                {% block fields %}{% endblock %}
+
+                <button type="submit" class="btn btn-pill-dark rounded-pill w-100 py-2">
+                    {% block submit_label %}{% endblock %}
+                </button>
+            </form>
+
+            <p class="mb-0 text-center text-muted-token body-md">
+                {% block switch_prompt %}{% endblock %}
+            </p>
+        </div>
+    </main>
+
+    <footer class="text-center py-2">
+        <p class="mb-0 text-muted-token body-sm">
+            <a href="#" class="text-muted-token">Terms of use</a> · <a href="#" class="text-muted-token">Privacy policy</a>
+        </p>
+    </footer>
+</div>
+{% endblock %}

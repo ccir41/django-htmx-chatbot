@@ -1,0 +1,20 @@
+{% extends "user/auth_base.html" %}
+
+{% block title %}Sign up · {{ APP_NAME }}{% endblock %}
+{% block heading %}Create your account{% endblock %}
+{% block subheading %}Sign up to save your chat history.{% endblock %}
+
+{% block register_selected %}true{% endblock %}
+{% block register_tab_class %}active{% endblock %}
+
+{% block fields %}
+    {% include "components/input_field.html" with field=form.email type="email" %}
+    {% include "components/input_field.html" with field=form.password type="password" %}
+{% endblock %}
+
+{% block submit_label %}Sign up{% endblock %}
+
+{% block switch_prompt %}
+    Already have an account?
+    <a href="{% url 'user:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="text-dark fw-medium">Log in</a>
+{% endblock %}

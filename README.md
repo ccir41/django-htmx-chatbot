@@ -239,6 +239,8 @@ uv run python manage.py runserver
 ---
 
 ## Sample Screens
+![alt Home](home.png)
+
 ![alt Thinking](thinking.png)
 
 ![alt Summarize](summary.png)
